@@ -47,20 +47,68 @@ body {
   filter: blur(90px);
   opacity: 0.6;
   animation: float 22s ease-in-out infinite alternate;
+  translate: 0 calc(var(--scroll, 0) * var(--speed, -0.12) * 1px);
 }
 .blob--1 { width: 520px; height: 520px; background: #c4b5fd; top: -140px; left: -120px; }
-.blob--2 { width: 460px; height: 460px; background: #7dd3fc; top: 30%; right: -160px; animation-delay: -6s; }
-.blob--3 { width: 420px; height: 420px; background: #f9a8d4; bottom: -160px; left: 20%; opacity: 0.5; animation-delay: -12s; }
+.blob--2 { --speed: -0.25; width: 460px; height: 460px; background: #7dd3fc; top: 30%; right: -160px; animation-delay: -6s; }
+.blob--3 { --speed: -0.4; width: 420px; height: 420px; background: #f9a8d4; bottom: -160px; left: 20%; opacity: 0.5; animation-delay: -12s; }
 
 @keyframes float {
   from { transform: translate(0, 0) scale(1); }
   to   { transform: translate(60px, 40px) scale(1.08); }
 }
 
+/* ---------- Animaciones al hacer scroll ---------- */
+/* Solo se activan si JS agregó la clase .anim al <html> (y el usuario no pidió reducir movimiento) */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 20;
+  background: linear-gradient(90deg, #0369a1, #6d28d9, #db2777);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress, 0));
+}
+
+.anim .reveal {
+  opacity: 0;
+  transform: translateY(40px) scale(0.97);
+  transition:
+    opacity 0.7s ease,
+    transform 0.8s cubic-bezier(0.2, 0.75, 0.2, 1);
+  transition-delay: var(--delay, 0ms);
+}
+/* Si el elemento salió por arriba, al volver (scroll hacia arriba) entra desde arriba */
+.anim .reveal.from-top { transform: translateY(-40px) scale(0.97); }
+.anim .reveal.is-visible { opacity: 1; transform: none; }
+/* La tarjeta visible conserva su efecto hover */
+.anim .card.reveal.is-visible:hover { transform: translateY(-4px); transition-delay: 0ms; }
+
+.anim .hero-card > * { animation: rise 0.9s cubic-bezier(0.2, 0.75, 0.2, 1) both; }
+.anim .hero-card > *:nth-child(2) { animation-delay: 0.15s; }
+.anim .hero .stat { animation: rise 0.8s cubic-bezier(0.2, 0.75, 0.2, 1) both; }
+.anim .hero .stat:nth-child(1) { animation-delay: 0.3s; }
+.anim .hero .stat:nth-child(2) { animation-delay: 0.42s; }
+.anim .hero .stat:nth-child(3) { animation-delay: 0.54s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(30px); }
+}
+
+/* La barra de navegación se esconde al bajar y vuelve al subir */
+.nav-wrap { transition: transform 0.35s ease; }
+.nav-wrap.nav-hidden { transform: translateY(-140%); }
+.nav-wrap.scrolled .nav {
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 30px rgba(40, 52, 100, 0.15);
+}
+.nav { transition: background 0.3s ease, box-shadow 0.3s ease; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .blob { animation: none; }
-  .card, .btn { transition: none; }
+  .blob { animation: none; translate: none; }
+  .card, .btn, .nav-wrap { transition: none; }
 }
 
 /* ---------- Vidrio ---------- */
